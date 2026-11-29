@@ -1,0 +1,107 @@
+<div class="audit-container">
+  <h2>📋 Session Audit Trail</h2>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      [(ngModel)]="workflowId"
+      (keydown)="onKeyDown($event)"
+      placeholder="Enter Session / Chat ID (e.g. session-abc1234)"
+    />
+    <button class="btn btn-primary" (click)="fetchAudit()" [disabled]="loading || !workflowId.trim()">
+      {{ loading ? 'Loading...' : 'Fetch Audit' }}
+    </button>
+    <button class="btn btn-secondary" (click)="toggleSessionList()" [disabled]="sessionLoading">
+      📌 Browse Sessions
+    </button>
+  </div>
+
+  <!-- Session Selector Panel -->
+  <div *ngIf="showSessionList" class="session-selector">
+    <div class="session-header">
+      <h4>Recent Chat Sessions</h4>
+      <button class="close-btn" (click)="showSessionList = false">✕</button>
+    </div>
+    <div *ngIf="sessionLoading" class="loading-msg">Loading sessions...</div>
+    <div *ngIf="!sessionLoading && allSessions.length === 0" class="no-sessions">No sessions found</div>
+    <div *ngIf="!sessionLoading && allSessions.length > 0" class="session-list">
+      <div
+        *ngFor="let session of allSessions; let i = index"
+        class="session-item"
+        (click)="selectSession(session.chatId)"
+      >
+        <span class="session-id">{{ session.chatId }}</span>
+        <span class="session-preview">{{ session.preview }}</span>
+        <span class="session-time">{{ session.latestTime | date:'short' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error-msg">{{ error }}</div>
+
+  <div *ngIf="auditLogs.length > 0" class="audit-summary">
+    <strong>{{ auditLogs.length }}</strong> audit event{{ auditLogs.length !== 1 ? 's' : '' }} for <strong>{{ workflowId }}</strong>
+  </div>
+
+  <div *ngIf="auditLogs.length > 0" class="audit-list">
+    <div
+      *ngFor="let log of auditLogs; let i = index"
+      class="audit-card"
+      [class.expanded]="selectedLog === log"
+      (click)="selectLog(log)"
+    >
+      <div class="audit-card-header">
+        <span class="audit-index">#{{ i + 1 }}</span>
+        <span class="audit-query">{{ log.userQuery }}</span>
+        <span class="audit-time">{{ log.timestamp | date:'medium' }}</span>
+      </div>
+
+      <div *ngIf="selectedLog === log" class="audit-details">
+        <div class="detail-section">
+          <h4>User Query</h4>
+          <p>{{ log.userQuery }}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>Rewritten Query</h4>
+          <p>{{ log.rewrittenQuery }}</p>
+        </div>
+
+        <div class="detail-section" *ngIf="log.appliedFilters && (log.appliedFilters | keyvalue).length > 0">
+          <h4>Applied Filters</h4>
+          <div class="filter-chips">
+            <span *ngFor="let f of log.appliedFilters | keyvalue" class="chip">
+              {{ f.key }}: {{ f.value }}
+            </span>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Retrieved Documents ({{ log.retrievedDocuments?.length || 0 }})</h4>
+          <div *ngIf="log.retrievedDocuments?.length; else noDocs">
+            <div *ngFor="let doc of log.retrievedDocuments" class="doc-item">
+              <span class="doc-source">{{ doc.source }}</span>
+              <span class="doc-page">Page {{ doc.page }}</span>
+              <p *ngIf="doc.excerpt" class="doc-excerpt">{{ doc.excerpt }}</p>
+            </div>
+          </div>
+          <ng-template #noDocs>
+            <p class="no-data">No documents retrieved</p>
+          </ng-template>
+        </div>
+
+        <div class="detail-section" *ngIf="log.citations?.length">
+          <h4>Citations</h4>
+          <ul>
+            <li *ngFor="let c of log.citations">{{ c }}</li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <h4>Response</h4>
+          <div class="response-box">{{ log.response }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

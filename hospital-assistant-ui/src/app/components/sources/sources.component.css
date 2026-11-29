@@ -1,0 +1,43 @@
+.sources-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.sources-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.sources-header h2 {
+  margin: 0;
+  color: #1a73e8;
+}
+
+.back-link {
+  color: #1a73e8;
+  text-decoration: underline;
+  font-size: 0.9rem;
+}
+
+.empty-state {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  color: #666;
+}
+
+.sources-content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 16px;
+  line-height: 1.5;
+  font-family: inherit;
+}

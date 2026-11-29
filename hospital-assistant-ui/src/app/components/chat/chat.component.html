@@ -1,0 +1,154 @@
+<div class="chat-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <h2>🏥 Hospital Assistant</h2>
+      <span class="session-badge">Session: {{ sessionId }}</span>
+    </div>
+    <div class="header-actions">
+      <label class="toggle-label">
+        <input type="checkbox" [(ngModel)]="useStreaming" />
+        Streaming
+      </label>
+      <button class="btn btn-secondary" (click)="loadHistory()">Load History</button>
+      <button class="btn btn-secondary" (click)="newSession()">New Session</button>
+      <!-- <button class="btn btn-accent" (click)="ingestDocuments()">Ingest Docs</button> -->
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'chat'"
+      (click)="activeTab = 'chat'">
+      💬 Chat
+    </button>
+    <button 
+      class="tab-btn" 
+      [class.active]="activeTab === 'history'"
+      (click)="loadAllHistory()">
+      📜 History
+    </button>
+  </div>
+
+  <div *ngIf="ingestStatus" class="ingest-status">{{ ingestStatus }}</div>
+
+  <!-- CHAT TAB -->
+  <div *ngIf="activeTab === 'chat'" class="chat-tab">
+    <!-- Messages -->
+    <div class="messages-area" #messagesArea>
+      <div *ngIf="messages.length === 0" class="empty-state">
+        <div class="empty-icon">💬</div>
+        <p>Ask anything about the hospital — appointments, departments, insurance, triage, and more.</p>
+      </div>
+
+      <div *ngFor="let msg of messages" class="message" [ngClass]="msg.role">
+        <div class="message-bubble">
+          <div class="message-content">{{ msg.content }}</div>
+          <div *ngIf="msg.role === 'assistant' && msg.sources" class="message-sources-link">
+            <button type="button" class="source-link" (click)="openSources(msg.sources)">
+              View Sources
+            </button>
+          </div>
+          <div class="message-time">{{ msg.timestamp | date:'shortTime' }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <textarea
+        [(ngModel)]="userInput"
+        (keydown)="onKeyDown($event)"
+        placeholder="Type your question..."
+        rows="1"
+      ></textarea>
+      <button class="btn btn-primary send-btn" (click)="sendMessage()" [disabled]="loading || !userInput.trim()">
+        Send
+      </button>
+      <button *ngIf="loading" class="btn btn-danger send-btn" type="button" (click)="stopSearch()">
+        Stop
+      </button>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div *ngIf="activeTab === 'history'" class="history-tab">
+    <div class="history-container">
+      <!-- History List (Left Side) -->
+      <div class="history-list-panel">
+        <h3>Chat Sessions</h3>
+        <div class="sessions-list">
+          <div 
+            *ngFor="let chatId of sortedSessions" 
+            class="session-item"
+            [class.selected]="selectedChatId === chatId.key"
+            (click)="selectChat(chatId.key)">
+            <div class="session-id">
+              <strong>{{ chatId.key }}</strong>
+            </div>
+            <div class="session-preview">
+              {{ getChatPreview(chatId.key) }}
+            </div>
+            <div class="session-count">
+              {{ getLatestSessionTime(chatId.key) | date:'short' }}
+            </div>
+          </div>
+          <div *ngIf="Object.keys(groupedHistory).length === 0" class="no-sessions">
+            No chat sessions found
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Details (Right Side) -->
+      <div class="history-detail-panel">
+        <div *ngIf="!selectedChatId" class="select-chat-message">
+          <p>Select a chat session to view details</p>
+        </div>
+
+        <div *ngIf="selectedChatId" class="chat-detail">
+          <div class="detail-header">
+            <h3>{{ selectedChatId }}</h3>
+            <button class="btn btn-secondary" (click)="backToChat()">Back to Chat</button>
+          </div>
+
+          <div class="messages-area detail-messages">
+            <div *ngFor="let msg of selectedChatMessages" class="message" [ngClass]="msg.role">
+              <div class="message-bubble">
+                <div class="message-content">{{ msg.content }}</div>
+                <div *ngIf="msg.role === 'assistant' && msg.sources" class="message-sources-link">
+                  <button type="button" class="source-link" (click)="openSources(msg.sources)">View Sources</button>
+                </div>
+                <div class="message-time">{{ msg.timestamp | date:'short' }}</div>
+              </div>
+            </div>
+            <div *ngIf="historyLoading" class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Input area to continue conversation -->
+          <div class="input-area">
+            <textarea
+              [(ngModel)]="historyInput"
+              (keydown)="onHistoryKeyDown($event)"
+              placeholder="Continue this conversation..."
+              rows="1"
+            ></textarea>
+            <button class="btn btn-primary send-btn" (click)="sendHistoryMessage()" [disabled]="historyLoading || !historyInput.trim()">
+              Send
+            </button>
+            <button *ngIf="historyLoading" class="btn btn-danger send-btn" type="button" (click)="stopHistorySearch()">
+              Stop
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

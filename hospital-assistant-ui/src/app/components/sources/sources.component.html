@@ -1,0 +1,12 @@
+<div class="sources-page">
+  <div class="sources-header">
+    <h2>Response Sources</h2>
+    <a class="back-link" routerLink="/chat">Back to Chat</a>
+  </div>
+
+  <div *ngIf="!sourceText" class="empty-state">
+    No sources found for this response.
+  </div>
+
+  <pre *ngIf="sourceText" class="sources-content">{{ sourceText }}</pre>
+</div>

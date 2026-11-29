@@ -1,0 +1,214 @@
+Project Documentation 
+Project Name: HealthAssist AI 
+Project Description: 
+HealthAssist AI is a healthcare-focused, AI-driven assistant for clinical and hospital support 
+workflows. It is a smart, conversational Healthcare Assistant built using Spring AI. The assistant 
+answers patient and staff queries using a governed medical knowledge base, guides basic triage 
+with appropriate safety guardrails. The project provides hands-on experience building RAG
+powered AI applications in a healthcare context. 
+Major Modules: 
+• Conversational Q&A Interface 
+• Healthcare Knowledge Base Integration (RAG) 
+• Real-time Response Streaming 
+• Effective AI Guidance 
+Architecture: 
+HealthAssist AI is built as a single Spring Boot application that integrates Spring AI components 
+to form a RAG-powered conversational pipeline. The following are the core components: 
+Conversational Q&A Interface 
+• LLM-powered chat with healthcare-safe language and tone. 
+• Answers hospital navigation, department info, visiting hours, discharge processes, and 
+insurance FAQs. 
+• Basic symptom guidance with clear disclaimers and escalation to a human nurse for high
+risk situations. 
+Healthcare Knowledge Base Integration (RAG) 
+• Knowledge sources: hospital SOPs (Standard Operating Procedures), appointment and 
+referral processes, insurance coverage rules, patient rights and safety guidelines, facility 
+maps. 
+• Pipeline: document ingestion → embeddings → vector store → retrieval → prompt 
+augmentation with citations. 
+• Configure retrieval threshold >= 0.7 and block answers when no supporting context is 
+found. 
+Real-time Response Streaming 
+• Synchronous endpoint for full responses. 
+• Asynchronous streaming for responsive user experience. 
+Effective AI Guidance 
+• Healthcare persona prompt with safe-response guidelines. 
+• RAG-first grounding with citations. 
+• Retrieval threshold >= 0.7 and allowEmptyContext=false. 
+Technology Stack: 
+• Backend: Java, Spring Boot, Spring AI 
+• LLM & Embeddings: Ollama mistral/llama3.2 for chat and mxbai-embed-large for 
+embeddings 
+• Vector Store: MariaDB 
+Final Deliverables: 
+• Application archive (.jar) with source code 
+• Complete source code 
+• Sample screenshots of important screens 
+RAG Requirements: 
+1. Advanced RAG (Non-Agentic) 
+Implement a healthcare-safe RAG pipeline that follows the Advisor-driven flow, ensuring: 
+• All responses are grounded in verified hospital knowledge base (SOPs, insurance rules, 
+department procedures, triage guidelines). 
+• No medical diagnosis or prescription is generated — the system must use context
+grounded, safety-filtered responses. 
+• If no relevant context exists, the assistant must refuse safely and escalate to a human 
+nurse/doctor when appropriate. 
+2. Dynamic Filters 
+Support runtime, context-aware filtering on healthcare metadata such as: 
+• department == "cardiology" 
+• symptom_category == "respiratory" 
+• facility == "main-hospital" 
+• insurance_plan == "premium" 
+This ensures retrieval is targeted, accurate, and clinically safe. 
+3. Query Transformation 
+For every user query, support transformations such as: 
+• Rewrite: Expand vague medical queries ("I feel tightness" → "chest tightness symptom 
+check"). 
+• Compression: Shorten verbose patient descriptions before retrieval. 
+• Translation: Handle multilingual patient queries (e.g., Kannada → English). 
+• Multi-query expansion: Break symptom queries into multiple sub-queries ("stomach 
+pain" → "abdominal pain", "indigestion", "gastric discomfort"). 
+This improves retrieval relevance and safely handles sensitive clinical language. 
+4. Post-Retrieval Document Processing 
+Apply domain-specific healthcare processing steps such as: 
+• Compression: Reduce large SOP (Standard Operating Procedure) texts to concise, safe 
+summaries. 
+• Reranking: Prioritise content based on symptom severity, department relevance, and 
+safety policies. 
+API Expectations (Minimum): 
+• /ai/chat/sync 
+• /ai/chat/async 
+• /audit/{workflowId} 
+Sample Prompts: 
+• "I have a sharp chest pain and shortness of breath." (Expect emergency routing and 
+human escalation.) 
+• "How do I schedule a follow-up with cardiology next week?" 
+• "Does my insurance cover MRI scans?" 
+Terminologies: 
+1. SOPs — Standard Operating Procedures 
+• These are detailed, written instructions that outline how to perform routine operations in a 
+hospital or healthcare system. 
+• They ensure consistency, safety, and compliance. 
+2. Triage Guidelines 
+• These are structured medical rules used to assess the urgency of a patient's symptoms and 
+determine whether they should be routed to routine care, urgent care, or emergency 
+escalation. 
+• Used heavily in your HealthAssist triage workflow. 
+3. KB — Knowledge Base 
+• A centralised repository of curated information, such as: 
+o Hospital SOPs 
+o Appointment/referral rules 
+o Insurance coverage info 
+o Department procedures 
+o Facility guidelines 
+• Used in the RAG pipeline. 
+4. PHI — Protected Health Information 
+• Any information that can identify a patient, such as: 
+o Name 
+o Medical record number 
+o Diagnosis details 
+o Dates related to care 
+• PHI must be kept secure and redacted during AI processing. 
+User Stories: 
+US 01: Conversational Q&A 
+As a patient or hospital staff member, I want to ask questions about the hospital and receive 
+accurate answers so that I can quickly find the information I need. 
+Acceptance Criteria: 
+• The system should be able to answer queries related to hospital navigation, department 
+information, visiting hours, discharge processes, and insurance FAQs. 
+• All responses must be grounded in the hospital Knowledge Base. The assistant must not 
+answer from general LLM knowledge alone. 
+• Every factual response must include a citation referencing the source KB document. 
+• The assistant must use healthcare-safe language and tone in all responses. 
+• Every response involving medical guidance must include a disclaimer advising the user 
+to consult a qualified medical professional. 
+• If no relevant context is found in the KB, the assistant must refuse safely and suggest 
+escalation to a human nurse or hospital staff. It must not attempt to answer from general 
+knowledge. 
+US 02: Basic Triage Guidance 
+As a patient, I want to describe my symptoms and receive basic guidance with appropriate safety 
+guardrails so that I know the urgency of my situation and what to do next. 
+Acceptance Criteria: 
+• The system should accept symptom descriptions in natural language. 
+• Responses must be sourced from triage guidelines in the Knowledge Base. 
+• For high-risk symptoms, the system must escalate to a human nurse or doctor and provide 
+relevant emergency information. 
+• The system must never generate a medical diagnosis or prescription. 
+• Every triage response must include a clear disclaimer that the guidance is not a medical 
+diagnosis. 
+• If the symptom query does not match any KB context, the system must refuse safely and 
+advise the user to contact a medical professional directly. 
+US 03: Synchronous Chat API 
+As a developer, I want a synchronous REST endpoint for chat so that I can integrate the assistant 
+into systems that expect a standard request-response interaction. 
+Acceptance Criteria: 
+• The system must expose a POST endpoint at /ai/chat/sync. 
+• The request must accept a message and a sessionId. 
+• The endpoint must return a complete response as a JSON payload once the LLM has 
+finished generating. 
+• If the message or sessionId is missing or empty, the system must return a 400 Bad 
+Request with the message: 'Please provide a valid <attribute name>'. 
+• Appropriate HTTP status codes must be used for all responses. 
+US 04: Asynchronous Streaming Chat API 
+As a user, I want the assistant's response to stream in real time so that I can start reading the 
+answer before it is fully generated. 
+Acceptance Criteria: 
+• The system must expose an endpoint at /ai/chat/async. 
+• The endpoint must stream response tokens to the client using Server-Sent Events (SSE) 
+as they are generated. 
+• The streaming endpoint must be implemented using Spring WebFlux. 
+• If message or sessionId is missing, the endpoint must return a 400 Bad Request. 
+• The stream must signal completion at the end of the response. 
+US 05: Healthcare Knowledge Base Integration 
+As a system administrator, I want to ingest hospital documents into the Knowledge Base so that 
+the assistant can retrieve accurate information when answering user queries. 
+Acceptance Criteria: 
+• The system must support ingestion of the following document types: 
+o Hospital SOPs (Standard Operating Procedures) 
+o Appointment and referral processes 
+o Insurance coverage rules 
+o Patient rights and safety guidelines 
+o Facility maps 
+• The ingestion pipeline must follow the flow: document ingestion → embeddings → 
+vector store → retrieval → prompt augmentation with citations. 
+• The retrieval similarity threshold must be configured to >= 0.7. 
+• allowEmptyContext must be set to false. If no context is retrieved above the threshold, 
+the assistant must refuse to answer. 
+• Every response grounded in the KB must include at least one citation referencing the 
+source document. 
+US 06: Dynamic Metadata Filtering 
+As a user, I want the assistant to retrieve only the most relevant KB documents for my query so 
+that my response is accurate and contextually appropriate. 
+Acceptance Criteria: 
+• The system must support runtime, context-aware filtering on healthcare metadata. 
+• The following filter expressions must be supported as a minimum: 
+o department == "cardiology" 
+o symptom_category == "respiratory" 
+o facility == "main-hospital" 
+o insurance_plan == "premium" 
+• Applied filter expressions must be visible in the audit log for the corresponding request. 
+• Filters must narrow retrieval so that only documents matching the expression are 
+considered. 
+US 07: Query Transformation 
+As a user, I want the system to understand my query even if I phrase it vaguely or in another 
+language so that I receive a relevant answer regardless of how I express my question. 
+Acceptance Criteria: 
+• The system must implement Query Rewriting. Vague medical queries must be expanded 
+into clinical language before retrieval. Example: 'I feel tightness' → 'chest tightness 
+symptom check'. 
+• The system must implement Query Compression. Verbose patient descriptions must be 
+condensed into concise queries before retrieval. 
+• The system must implement Query Translation. Non-English queries (e.g., Kannada → 
+English) must be translated before embedding and retrieval. 
+• The system must implement Multi-Query Expansion. A single symptom query must be 
+broken into multiple sub-queries. Example: 'stomach pain' → 'abdominal pain', 
+'indigestion', 'gastric discomfort'. Results must be merged and deduplicated. 
+US 08: Post-Retrieval Document Processing 
+As a system owner, I want retrieved KB documents to be processed before being added to the 
+prompt so that the most relevant and concise context is presented to the LLM. 
+Acceptance Criteria: 
+• The system must implement Post-Retrieval Compression. Large SOP texts must be 
+reduced to concise, safe summaries before being included in the prompt context. 
+• The system must implement Post-Retrieval Reranking. Retrieved chunks must be 
+prioritised based on symptom severity, department relevance, and safety policies. 
+• The final prompt must contain only the top reranked and compressed chunks. 
